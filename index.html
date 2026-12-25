@@ -200,7 +200,7 @@ const uid = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toS
 if (!store.get('device')) store.set('device', uid());
 
 const ERR = {
-  no_person:'帽子在照片裡找不到人，換一張看得到全身或半身的照片。',
+  no_person:'帽子在照片裡找不到主角，換一張人或寵物清楚入鏡的照片。',
   bad_photo:'這張照片讀不出來，換一張 JPG 或 PNG 再試。',
   full:'相片牆滿了，請主辦人到後台清理。', no_tries:'重試次數用完了，請主辦人在後台幫你指定學院。',
   too_big:'照片太大，換一張再試。', bad_password:'密碼不對。', locked:'密碼錯太多次，10 分鐘後再試。',
@@ -298,7 +298,7 @@ function upload(error = ''){
     ${pill()}
     <div id="slot"></div>
     <label class="f" for="role">今晚扮演的角色（選填）</label>
-    <input id="role" type="text" maxlength="20" placeholder="例如：妙麗、石內卜" autocomplete="off" value="${esc(draft.role)}">
+    <input id="role" type="text" maxlength="20" placeholder="角色或寵物名字" autocomplete="off" value="${esc(draft.role)}">
     <p class="note fine">照片會交給 Google 的 AI 分類，免費版的內容可能被 Google 用來改進產品。分類完可以到相片牆，看看派對中其他人的分類結果。</p>
     <p class="err" role="alert" style="margin:0 0 14px">${esc(error)}</p>
     <button class="btn">戴上分類帽</button><p class="note tip"></p></form>`);
@@ -309,7 +309,7 @@ function upload(error = ''){
       : `<div class="pick"><div class="tile"><svg aria-hidden="true"><use href="#i-cam"/></svg><b>拍照</b><span class="note">現場拍定裝照</span>${input('capture="environment" aria-label="拍照"')}</div>
          <div class="tile"><svg aria-hidden="true"><use href="#i-pic"/></svg><b>選照片</b><span class="note">從相簿挑一張</span>${input('aria-label="選照片"')}</div></div>`;
     btn.disabled = !draft.img;
-    form.querySelector('.tip').textContent = draft.img ? '一張照片只分一個人。' : '先拍或選一張照片，帽子才看得到你。';
+    form.querySelector('.tip').textContent = draft.img ? '一張照片只分一位，寵物也可以。' : '先拍或選一張照片，帽子才看得到你。';
     slot.querySelectorAll('input').forEach(f => f.onchange = async () => {
       if (!f.files[0]) return;
       err.textContent = '';
@@ -416,7 +416,7 @@ async function result(e, fresh = false){
       : e.reason === 'close' ? `和${HOUSE[rival]}只差 ${Math.abs(r.totals[rival] - r.totals[h])} 分，帽子選了人比較少的學院。`
       : r.totals[h] - r.totals[rival] <= 5 ? `差一點就是${HOUSE[rival]}了。` : '';
     bars = (why ? `<p class="why">${why}</p>` : '') + order.map(k => `<div class="bar ${k === h ? 'win' : ''}" data-h="${k}"><span>${HOUSE[k]}</span><i style="--v:${+r.totals[k]}%"></i><span>${+r.totals[k]}</span></div>`).join('');
-    clues = `<h2>帽子怎麼看${e.mine ? '你' : '這個人'}</h2>
+    clues = `<h2>帽子怎麼看${e.mine ? '你' : (e.role ? esc(e.role) : '這一位')}</h2>
       <table><thead><tr><th>線索</th><th>帽子看到的</th><th>得分</th></tr></thead><tbody>
       ${Object.entries(CLUE).map(([k, [n, w]]) => `<tr><td>${n}<small>佔 ${w}%</small></td><td>${esc(r.notes[k])}</td><td>${+r.scores[k][h]}</td></tr>`).join('')}
       </tbody></table><p class="note">得分是這條線索像${HOUSE[h]}的程度，滿分 100。</p>`;
