@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#3b2447">
+<title>今晚的分類帽</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 26c4-3 20-3 24 0-6 4-18 4-24 0zM8 23c2-8 5-15 11-19 3 0 5 2 5 4-2-1-4 0-4 1 2 4 4 9 4 14-5-2-11-2-16 0z' fill='%23b98ac9'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#3b2447; --deep:#2a1834; --ink:#f8eefa; --soft:#cfb6d8; --line:#6a4a78;
+  --candle:#ffd98a; --on-candle:#33200c; --danger:#ff9c8c; --on-danger:#3a0f08;
+  --hand:"LXGW WenKai TC","Kaiti TC","BiauKai","DFKai-SB",serif;
+}
+[data-h=g]{--bg:#8f2119;--deep:#6d1610;--ink:#fff3e2;--soft:#ffd0b0;--line:#c05a42;--candle:#ffc94d;--on-candle:#4a1208}
+[data-h=s]{--bg:#17503d;--deep:#0f3a2c;--ink:#eef7f2;--soft:#b9d6c9;--line:#3f7f69;--candle:#dfe8e4;--on-candle:#12382b}
+[data-h=r]{--bg:#1f3f7d;--deep:#152d5c;--ink:#eff4ff;--soft:#bdceef;--line:#4b6cad;--candle:#eeb27c;--on-candle:#172b52}
+[data-h=h]{--bg:#f2b72f;--deep:#dc9d13;--ink:#2c2010;--soft:#59431a;--line:#b57f0c;--candle:#2c2010;--on-candle:#ffd873}
+*{box-sizing:border-box;margin:0}
+html{background:var(--bg);-webkit-text-size-adjust:100%}
+body{min-height:100dvh;background:var(--bg);color:var(--ink);font:400 16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;transition:background-color .7s;padding:0 20px calc(40px + env(safe-area-inset-bottom))}
+main{max-width:440px;margin:0 auto}
+main.wide{max-width:1040px}
+[hidden]{display:none!important}
+h1,h2,.hand{font-family:var(--hand);font-weight:700;line-height:1.35;text-wrap:balance}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--candle);outline-offset:3px}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:10px 20px;border-radius:27px;background:var(--candle);color:var(--on-candle);font-weight:700;font-size:17px}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.danger{background:var(--danger);color:var(--on-danger)}
+.btn+.btn{margin-top:12px}
+label.f{display:block;font-weight:500;margin:22px 0 8px}
+.opt{color:var(--soft);font-weight:400}
+input[type=text],input[type=password],select{width:100%;min-height:52px;padding:10px 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--deep);color:var(--ink);font-size:17px}
+input::placeholder{color:var(--soft);opacity:.75}
+.note{color:var(--soft);font-size:14px;line-height:1.65}
+.err{margin-top:14px;color:var(--danger);font-weight:500}
+.err:empty{display:none}
+
+.hatbtn{display:block;margin:0 auto;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.hat{display:block;width:100%;height:auto}
+.gate{padding-top:max(6dvh,28px)}
+.gate .hatbtn{width:min(66vw,270px)}
+.gate h1{font-size:38px;text-align:center;margin:14px 0 4px}
+.gate .lead{text-align:center;color:var(--soft);margin-bottom:8px}
+.gate .btn{margin-top:18px}
+
+.top{display:flex;align-items:center;gap:10px;padding:14px 0 6px}
+.top .hatbtn{width:46px;margin:0}
+.top strong{font-family:var(--hand);font-size:20px;flex:1}
+.link{min-height:44px;padding:0 4px;text-decoration:underline;text-underline-offset:4px;color:var(--ink)}
+
+.upload h1{font-size:30px;margin:18px 0 6px}
+.drop{position:relative;display:grid;place-items:center;margin-top:18px;aspect-ratio:4/5;max-height:54dvh;width:100%;border-radius:14px;background:var(--deep);border:1.5px dashed var(--line);overflow:hidden;cursor:pointer;text-align:center}
+.drop:focus-within{outline:3px solid var(--candle);outline-offset:3px}
+.drop.has{border-style:solid}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;font-size:0}
+.drop img{width:100%;height:100%;object-fit:contain}
+.drop b{font-size:18px;display:block}
+.drop .change{position:absolute;bottom:12px;padding:6px 16px;border-radius:18px;background:var(--deep);font-size:14px;font-weight:500;pointer-events:none}
+.upload .note{margin:18px 0}
+
+.think{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:8dvh}
+.think .stage{position:relative;width:min(70vw,290px)}
+.think .hat{position:relative;z-index:1;margin-bottom:-14%;transform-origin:50% 92%;animation:ponder 2.6s ease-in-out infinite}
+.think .face{width:74%;aspect-ratio:1;margin:0 auto;border-radius:50%;object-fit:cover;display:block;background:var(--deep)}
+.think .say{font-family:var(--hand);font-weight:700;font-size:25px;min-height:3em;margin-top:28px}
+@keyframes ponder{0%,100%{transform:rotate(-4deg)}35%{transform:rotate(3deg) scaleY(.97)}60%{transform:rotate(-1deg) scaleY(1.03)}80%{transform:rotate(4deg)}}
+.sleep .hat{animation:none;transform:rotate(9deg)}
+
+.result{padding-top:26px}
+.result .crest{width:74px;height:74px;display:block;color:var(--candle)}
+.result h1{font-size:clamp(56px,18vw,84px);line-height:1.1;margin:10px 0 18px;letter-spacing:.02em}
+.result.new h1{animation:shout .55s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes shout{from{transform:scale(.55);opacity:0}}
+.result .words{font-family:var(--hand);font-weight:700;font-size:22px;line-height:1.7}
+.result .pic{width:100%;max-height:70dvh;object-fit:cover;border-radius:14px;margin:26px 0 6px;display:block;background:var(--deep)}
+.result .as{color:var(--soft)}
+.result h2{font-size:24px;margin:36px 0 10px}
+.why{margin-bottom:14px}
+.bar{display:grid;grid-template-columns:5em 1fr 2.2em;gap:10px;align-items:center;padding:5px 0}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--deep);overflow:hidden}
+.bar i::before{content:"";display:block;height:100%;width:var(--v);background:var(--line);border-radius:7px}
+.bar.win{font-weight:700}
+.bar.win i::before{background:var(--candle)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;vertical-align:top;padding:12px 8px 12px 0;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--soft);font-size:14px;white-space:nowrap}
+td:first-child{white-space:nowrap;font-weight:700}
+td:first-child small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+th:last-child,td:last-child{text-align:right;padding-right:0;font-variant-numeric:tabular-nums}
+.result .acts{margin-top:32px}
+
+.wall h1{font-size:32px;margin:14px 0 18px}
+.grid{columns:2;column-gap:12px}
+@media(min-width:760px){.grid{columns:3;column-gap:18px}}
+.card{display:block;width:100%;break-inside:avoid;margin:0 0 12px;padding:0;text-align:left;background:var(--bg);color:var(--ink);border-radius:10px;overflow:hidden}
+@media(min-width:760px){.card{margin-bottom:18px}}
+.card img{display:block;width:100%;background:var(--deep);min-height:120px;object-fit:cover}
+.card div{padding:10px 12px 14px}
+.card .hn{font-family:var(--hand);font-weight:700;font-size:22px;line-height:1.3;display:flex;align-items:center;gap:6px}
+.card .hn svg{width:22px;height:22px;color:var(--candle);flex:none}
+.card .rn{font-size:14px;color:var(--soft)}
+.card p{font-size:14px;line-height:1.6;margin-top:6px}
+.empty{padding:40px 0;text-align:center}
+.empty p{margin-bottom:20px;color:var(--soft)}
+
+.admin h1{font-size:28px;margin:14px 0}
+.row{display:grid;grid-template-columns:76px 1fr;gap:14px;padding:16px 0;border-top:1px solid var(--line)}
+.row img,.row .noimg{width:76px;height:96px;object-fit:cover;border-radius:8px;background:var(--deep)}
+.row .meta{font-size:14px;color:var(--soft)}
+.row .do{display:flex;gap:10px;margin-top:10px}
+.small{min-height:44px;padding:0 16px;border-radius:22px;box-shadow:inset 0 0 0 1.5px var(--line);font-weight:500}
+.small.danger{box-shadow:none;background:var(--danger);color:var(--on-danger);font-weight:700}
+.codebar{display:flex;gap:10px;align-items:center}
+.codebar input{flex:1;min-width:0}
+.admin section{margin:28px 0}
+.admin h2{font-size:21px;margin-bottom:8px}
+
+dialog{margin:auto;width:min(92vw,400px);border:0;border-radius:16px;padding:24px;background:var(--deep);color:var(--ink)}
+dialog::backdrop{background:rgba(20,8,26,.72)}
+dialog h2{font-size:23px;margin-bottom:6px}
+dialog .btn{margin-top:18px}
+dialog .btn+.btn{margin-top:10px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="hat" viewBox="0 0 300 250">
+    <path d="M12 209c38-32 82-39 139-39s102 9 137 37c-24 24-77 35-138 35S36 232 12 209z" fill="#5d3a70"/>
+    <path d="M56 196c25-13 58-18 95-18 36 0 68 5 92 17-22 12-55 17-92 17-39 0-72-4-95-16z" fill="#1f1029"/>
+    <path d="M62 195c14-46 26-84 58-117 22-23 44-46 80-59 26-9 49 3 52 23 2 17-13 27-25 20-9-6-5-17 3-17-15-9-32 5-32 19 0 21 14 35 22 58 8 24 15 47 20 72-27-11-56-15-89-15-34 0-64 4-89 16z" fill="#7d5194"/>
+    <path d="M198 64c0 21 14 35 22 58 8 24 15 47 20 72-13-5-27-9-42-11 1-45-20-68 0-119z" fill="#694181"/>
+    <path d="M69 174c24-11 52-15 82-15 32 0 60 4 84 14l5 21c-27-11-56-15-89-15-34 0-64 4-89 16z" fill="#ffd98a"/>
+    <path d="M112 108l27-9 11 25-27 10z" fill="#c78a5b"/>
+    <path d="M108 104l6 6M136 94l3 8M153 121l-7 3M121 138l2-7M125 98l3 7M112 122l8-3" stroke="#ffd98a" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M168 84c-7 12-8 24-5 36M97 149c10-6 19-8 30-8" stroke="#5d3a70" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <circle cx="240" cy="47" r="7" fill="#ffd98a"/>
+  </symbol>
+  <symbol id="c-g" viewBox="0 0 48 48"><path fill="currentColor" d="M26 3c2 9 13 14 13 26 0 9-7 16-15 16S9 38 9 29c0-6 3-10 6-13 1 4 3 6 5 6 1-7 1-13 6-19zm-2 24c-4 4-6 6-6 10a6 6 0 0 0 12 0c0-4-3-6-6-10z" fill-rule="evenodd"/></symbol>
+  <symbol id="c-s" viewBox="0 0 48 48"><path fill="currentColor" d="M31 4a20 20 0 1 0 13 28A17 17 0 0 1 31 4zM36 12l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></symbol>
+  <symbol id="c-r" viewBox="0 0 48 48"><path fill="currentColor" d="M43 4C24 5 11 15 10 34l-5 9 3 2 6-9c4 1 8 1 12-1l-6-3 11-1c3-3 5-6 7-10l-7-1 9-4c2-4 3-8 3-12zM33 13C25 18 19 24 15 32c2-9 8-15 18-19z" fill-rule="evenodd"/></symbol>
+  <symbol id="c-h" viewBox="0 0 48 48"><path fill="currentColor" d="M22.500 46V14h3v32zM24 2c4 4 4 8 0 12-4-4-4-8 0-12zM22 24c-6 0-9-3-9-9 6 0 9 3 9 9zm4 0c0-6 3-9 9-9 0 6-3 9-9 9zm-4 11c-6 0-9-3-9-9 6 0 9 3 9 9zm4 0c0-6 3-9 9-9 0 6-3 9-9 9z"/></symbol>
+</svg>
+<main id="app" aria-live="polite"></main>
+<dialog id="dlg"></dialog>
+
+<script>
+const API = 'https://ytjlarcbmijcgdxxzzwe.supabase.co/functions/v1/hat';
+const KEY = 'sb_publishable_aZoORvxCzWgUvTtDaxnxzQ_7-t9tsKV';
+const HOUSE = {g:'葛來分多', s:'史萊哲林', r:'雷文克勞', h:'赫夫帕夫'};
+const CLUE = {mood:['氣質',40], style:['裝扮風格',35], props:['配件道具',15], color:['顏色',10]};
+const app = document.getElementById('app'), dlg = document.getElementById('dlg');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const store = {
+  get(k){ try { return localStorage.getItem('hat-' + k) } catch { return this['_' + k] ?? null } },
+  set(k, v){ this['_' + k] = v; try { v === null ? localStorage.removeItem('hat-' + k) : localStorage.setItem('hat-' + k, v) } catch {} }
+};
+const uid = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
+if (!store.get('device')) store.set('device', uid());
+
+const ERR = {
+  bad_code:'密語不對，再跟主辦人確認一次。', no_person:'帽子在照片裡找不到人，換一張看得到全身或半身的照片。',
+  bad_photo:'這張照片讀不出來，換一張 JPG 或 PNG 再試。', already:'你已經分類過了，帽子說了算。',
+  full:'相片牆滿了，請主辦人到後台清理。', no_tries:'重試次數用完了，請主辦人在後台幫你指定學院。',
+  too_big:'照片太大，換一張再試。', bad_password:'密碼不對。', locked:'密碼錯太多次，10 分鐘後再試。',
+  no_admin_password:'後台密碼還沒設定（ADMIN_PASSWORD）。', offline:'連不上網路，檢查連線後再試。'
+};
+const msg = e => ERR[e.message] || '伺服器沒有回應，等一下再試。';
+async function post(body){
+  let r;
+  try { r = await fetch(API, {method:'POST', headers:{'Content-Type':'application/json', apikey:KEY}, body:JSON.stringify(body)}) }
+  catch { throw new Error('offline') }
+  const j = await r.json().catch(() => ({error:'server'}));
+  if (!r.ok || j.error) throw new Error(j.error || 'server');
+  return j;
+}
+const call = (action, extra) => post({action, code:store.get('code'), device:store.get('device'), ...extra});
+
+let entries = [], view = '', timer = 0;
+const photos = new Map();   // 簽名網址每次不同，沿用第一次的避免圖片重載
+function keep(list){ for (const e of list) { if (e.photo && !photos.has(e.id)) photos.set(e.id, e.photo); e.photo = photos.get(e.id) || e.photo } return list }
+async function load(){ entries = keep((await call('list')).entries) }
+const mine = () => entries.find(e => e.mine);
+
+function show(name, html, {house = '', wide = false} = {}){
+  view = name; clearTimeout(timer);
+  document.body.dataset.h = document.documentElement.dataset.h = house;
+  app.className = wide ? 'wide' : '';
+  app.innerHTML = html;
+  scrollTo(0, 0);
+  document.querySelector('meta[name=theme-color]').content = getComputedStyle(document.body).getPropertyValue('--bg').trim();
+  bindHat();
+}
+const hatSvg = '<svg class="hat" viewBox="0 0 300 250" aria-hidden="true"><use href="#hat"/></svg>';
+const hatBtn = `<button class="hatbtn" type="button" aria-label="分類帽">${hatSvg}</button>`;
+let taps = 0, tapT = 0;
+function bindHat(){
+  app.querySelectorAll('.hatbtn').forEach(b => b.onclick = () => {
+    clearTimeout(tapT); tapT = setTimeout(() => taps = 0, 1500);
+    if (++taps >= 5) { taps = 0; adminLogin() }
+  });
+}
+const top_ = right => `<div class="top">${hatBtn}<strong>今晚的分類帽</strong>${right || ''}</div>`;
+const on = (sel, fn) => { const el = app.querySelector(sel); if (el) el.onclick = fn };
+
+/* 進站 */
+function gate(error = ''){
+  show('gate', `<form class="gate">${hatBtn}
+    <h1>今晚的分類帽</h1><p class="lead">說出密語，才能坐上那張椅子。</p>
+    <label class="f" for="code">派對密語</label>
+    <input id="code" type="text" autocomplete="off" autocapitalize="off" required maxlength="40">
+    <p class="err" role="alert">${esc(error)}</p>
+    <button class="btn">進場</button></form>`);
+  const form = app.querySelector('form'), btn = form.querySelector('.btn');
+  form.onsubmit = async ev => {
+    ev.preventDefault();
+    btn.disabled = true; btn.textContent = '確認密語…';
+    store.set('code', form.code.value.trim());
+    try { await load(); home() }
+    catch (e) { store.set('code', null); btn.disabled = false; btn.textContent = '進場'; form.querySelector('.err').textContent = msg(e) }
+  };
+}
+function home(){
+  const m = mine();
+  if (!m) return upload();
+  if (m.status === 'done') return wall();
+  if (m.status === 'waiting') return asleep(m);
+  follow(m);
+}
+
+/* 上傳 */
+let draft = {img:null, role:''};
+function upload(error = ''){
+  show('upload', `${top_('<button class="link" id="wall">相片牆</button>')}
+    <form class="upload"><h1>讓帽子看看你今晚的樣子</h1>
+    <p class="note">一張照片只分一個人，一人一次。</p>
+    <div class="drop"><span id="ph"><b>選一張照片</b><span class="note">拍照或從相簿選</span></span>
+      <input type="file" accept="image/*" aria-label="選一張照片"></div>
+    <label class="f" for="role">你今晚扮演誰 <span class="opt">（選填）</span></label>
+    <input id="role" type="text" maxlength="20" placeholder="角色名稱" autocomplete="off" value="${esc(draft.role)}">
+    <p class="note">照片會交給 Google 的 AI 分類，免費版的內容可能被 Google 用來改進產品。結果會放上相片牆，知道密語的人都看得到。</p>
+    <p class="err" role="alert">${esc(error)}</p>
+    <button class="btn" ${draft.img ? '' : 'disabled'}>戴上分類帽</button></form>`);
+  const form = app.querySelector('form'), file = form.querySelector('[type=file]'), btn = form.querySelector('.btn'), err = form.querySelector('.err');
+  const preview = () => {
+    form.querySelector('.drop').classList.add('has');
+    form.querySelector('#ph').outerHTML = `<img id="ph" alt="你選的照片" src="${draft.img}">`;
+    if (!form.querySelector('.change')) form.querySelector('.drop').insertAdjacentHTML('beforeend', '<span class="change">換一張</span>');
+    btn.disabled = false;
+  };
+  if (draft.img) preview();
+  on('#wall', () => { draft.role = form.role.value; wall() });
+  form.role.oninput = () => draft.role = form.role.value;
+  file.onchange = async () => {
+    if (!file.files[0]) return;
+    err.textContent = '';
+    try { draft.img = await shrink(file.files[0]); preview() } catch { err.textContent = ERR.bad_photo }
+  };
+  form.onsubmit = ev => { ev.preventDefault(); draft.role = form.role.value.trim(); sort() };
+}
+async function shrink(file){
+  const url = URL.createObjectURL(file);
+  try {
+    const im = new Image(); im.src = url; await im.decode();
+    const k = Math.min(1, 1280 / Math.max(im.naturalWidth, im.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    x.drawImage(im, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', .85);
+  } finally { URL.revokeObjectURL(url) }
+}
+
+/* 思考中 */
+const LINES = ['嗯……讓我看看。', '這身打扮，花了不少心思吧。', '眼神有點意思。', '別緊張，我只看衣服和氣場。', '難，真難。', '啊，我好像知道了……'];
+function think(img){
+  show('think', `<div class="think"><div class="stage">${hatSvg}<img class="face" alt="" src="${esc(img)}"></div><p class="say">${LINES[0]}</p></div>`);
+  let i = 0; const say = app.querySelector('.say');
+  const next = () => { timer = setTimeout(() => { i = Math.min(i + 1, LINES.length - 1); say.textContent = LINES[i]; if (i < LINES.length - 1) next() }, 2600) };
+  next();
+}
+async function sort(){
+  think(draft.img);
+  try {
+    const [r] = await Promise.all([call('sort', {photo:draft.img.split(',')[1], role:draft.role}), wait(5200)]);
+    await settle();
+  } catch (e) {
+    if (e.message === 'no_person') { draft.img = null; return upload(msg(e)) }
+    if (e.message === 'bad_code') return leave(e);
+    // 連線中斷時伺服器可能已收下照片，先查一次再決定
+    try { await load() } catch { return upload(msg(e)) }
+    mine() ? home() : upload(msg(e));
+  }
+}
+async function settle(){
+  await load();
+  const m = mine();
+  if (!m) return upload();
+  m.status === 'done' ? result(m, true) : m.status === 'waiting' ? asleep(m) : follow(m);
+}
+async function follow(m){
+  think(m.photo);
+  while (view === 'think') {
+    await wait(4000);
+    try { await load() } catch { continue }
+    const n = mine();
+    if (view !== 'think') return;
+    if (!n || n.status !== 'sorting') return settle();
+  }
+}
+function asleep(m){
+  show('asleep', `<div class="think sleep"><div class="stage">${hatSvg}<img class="face" alt="" src="${esc(m.photo)}"></div>
+    <p class="say" style="min-height:0">帽子打瞌睡了</p>
+    <p class="note" style="margin:8px 0 24px">照片已經收到，不用重傳。${m.triesLeft ? '叫醒它再試一次，或請主辦人幫你指定學院。' : '請主辦人在後台幫你指定學院。'}</p>
+    ${m.triesLeft ? '<button class="btn" id="again">叫醒帽子</button>' : ''}<button class="btn ghost" id="wall">先看相片牆</button></div>`);
+  on('#wall', wall);
+  on('#again', async () => {
+    think(m.photo);
+    try { await Promise.all([call('retry'), wait(3000)]); await settle() }
+    catch (e) { if (e.message === 'no_person') { draft.img = null; return upload(msg(e)) } try { await settle() } catch { asleep(m) } }
+  });
+}
+
+/* 結果 */
+function result(e, fresh = false){
+  const h = e.house, r = e.reason === 'manual' ? null : e.result;
+  let score = '';
+  if (r) {
+    const order = Object.keys(HOUSE).sort((a, b) => r.totals[b] - r.totals[a]);
+    const rival = order.find(k => k !== h);
+    const why = e.reason === 'uniform' ? `身上已經穿著${HOUSE[h]}的標誌，帽子尊重這個選擇。下面是只看照片打的分數。`
+      : e.reason === 'close' ? `和${HOUSE[rival]}只差 ${Math.abs(r.totals[rival] - r.totals[h])} 分，帽子選了人比較少的學院。`
+      : r.totals[h] - r.totals[rival] <= 5 ? `差一點就是${HOUSE[rival]}了。` : '';
+    score = `<h2>四個學院的分數</h2>${why ? `<p class="why">${why}</p>` : ''}
+      ${order.map(k => `<div class="bar ${k === h ? 'win' : ''}"><span>${HOUSE[k]}</span><i style="--v:${+r.totals[k]}%"></i><span>${+r.totals[k]}</span></div>`).join('')}
+      <h2>帽子怎麼看${e.mine ? '你' : '這個人'}</h2>
+      <table><thead><tr><th>線索</th><th>帽子看到的</th><th>得分</th></tr></thead><tbody>
+      ${Object.entries(CLUE).map(([k, [n, w]]) => `<tr><td>${n}<small>佔 ${w}%</small></td><td>${esc(r.notes[k])}</td><td>${+r.scores[k][h]}</td></tr>`).join('')}
+      </tbody></table><p class="note" style="margin-top:10px">得分是這條線索像${HOUSE[h]}的程度，滿分 100。</p>`;
+  }
+  show('result', `<article class="result ${fresh ? 'new' : ''}">
+    <svg class="crest" aria-hidden="true"><use href="#c-${h}"/></svg>
+    <h1>${HOUSE[h]}</h1>
+    ${e.comment ? `<p class="words">${esc(e.comment)}</p>` : ''}
+    <img class="pic" alt="${esc(e.role || '參加者')}的照片" src="${esc(e.photo)}">
+    ${e.role ? `<p class="as">扮演 ${esc(e.role)}</p>` : ''}
+    ${score}<div class="acts"><button class="btn" id="wall">${fresh ? '看相片牆' : '回相片牆'}</button></div></article>`, {house:h});
+  on('#wall', () => wall());
+}
+
+/* 相片牆 */
+const cards = () => entries.filter(e => e.status === 'done').map(e => `<button class="card" data-h="${e.house}" data-id="${e.id}">
+  <img loading="lazy" alt="${esc(e.role || '參加者')}的照片" src="${esc(e.photo)}">
+  <div><span class="hn"><svg aria-hidden="true"><use href="#c-${e.house}"/></svg>${HOUSE[e.house]}</span>
+  ${e.role ? `<span class="rn">${esc(e.role)}</span>` : ''}${e.comment ? `<p>${esc(e.comment)}</p>` : ''}</div></button>`).join('');
+function wall(){
+  const m = mine();
+  const right = !m ? '<button class="link" id="go">我要分類</button>' : m.status !== 'done' ? '<button class="link" id="go">我的分類</button>' : '';
+  const c = cards();
+  show('wall', `${top_(right)}<div class="wall"><h1>相片牆</h1>
+    ${c ? `<div class="grid">${c}</div>` : `<div class="empty"><p>還沒有人被分類。</p>${m ? '' : '<button class="btn" id="first">第一個戴上帽子</button>'}</div>`}</div>`, {wide:true});
+  on('#go', home); on('#first', home);
+  app.querySelectorAll('.card').forEach(b => b.onclick = () => result(entries.find(e => e.id === b.dataset.id)));
+  poll();
+}
+const sig = () => JSON.stringify(entries.map(e => [e.id, e.status, e.house, e.comment]));
+function poll(){
+  clearTimeout(timer);
+  timer = setTimeout(async () => {
+    if (view !== 'wall') return;
+    if (!document.hidden) {
+      const before = sig();
+      try { await load() } catch (e) { if (e.message === 'bad_code') return leave(e) }
+      if (view !== 'wall') return;
+      if (sig() !== before) { const y = scrollY; wall(); scrollTo(0, y); return }
+    }
+    poll();
+  }, 10000);
+}
+function leave(e){ store.set('code', null); gate(msg(e)) }
+
+/* 後台 */
+let pw = '', adm = null;
+const adminCall = (action, extra) => post({action, password:pw, ...extra});
+function adminLogin(){
+  dlg.innerHTML = `<form><h2>後台登入</h2><label class="f" for="pw">密碼</label><input id="pw" type="password" autocomplete="current-password" required>
+    <p class="err" role="alert"></p><button class="btn">登入</button><button class="btn ghost" type="button">取消</button></form>`;
+  dlg.showModal();
+  const f = dlg.querySelector('form');
+  f.querySelector('.ghost').onclick = () => dlg.close();
+  f.onsubmit = async ev => {
+    ev.preventDefault(); pw = f.pw.value;
+    try { adm = await adminCall('admin_list'); dlg.close(); admin() } catch (e) { pw = ''; f.querySelector('.err').textContent = msg(e) }
+  };
+}
+function admin(){
+  keep(adm.entries);
+  show('admin', `${top_('<button class="link" id="out">離開後台</button>')}<div class="admin"><h1>後台</h1>
+    <section><h2>派對密語</h2><form class="codebar"><input type="text" id="nc" aria-label="派對密語" maxlength="40" required value="${esc(adm.code)}"><button class="small">儲存</button></form>
+      <p class="note" id="cs" role="status" style="margin-top:8px">換掉之後，所有人都要重新輸入。</p></section>
+    <section><h2>所有資料（${adm.entries.length}）</h2><p class="note" style="margin-bottom:14px">刪掉某人的資料後，他就能重新分類一次。</p>
+    ${adm.entries.map(e => `<div class="row" data-id="${e.id}">${e.photo ? `<img alt="" src="${esc(e.photo)}">` : '<span class="noimg"></span>'}<div>
+      <strong>${esc(e.role || '沒填角色')}</strong><div class="meta">${e.status === 'done' ? HOUSE[e.house] : e.status === 'sorting' ? '分類中' : '等待指定學院'}　${new Date(e.at).toLocaleTimeString('zh-TW', {hour:'2-digit', minute:'2-digit'})}</div>
+      <div class="do"><button class="small" data-a="set">指定學院</button><button class="small danger" data-a="del">刪除</button></div></div></div>`).join('') || '<p>目前沒有資料。</p>'}
+    </section>
+    ${adm.entries.length ? '<button class="btn danger" id="clear">全部清空</button>' : ''}<button class="btn ghost" id="re">重新整理</button></div>`);
+  on('#out', async () => { pw = ''; adm = null; if (!store.get('code')) return gate(); try { await load(); home() } catch (e) { leave(e) } });
+  on('#re', () => run('admin_list'));
+  on('#clear', () => confirm_('全部清空？', `${adm.entries.length} 筆照片和結果都會永久刪除，無法復原。`, '全部清空', () => run('admin_clear')));
+  app.querySelector('.codebar').onsubmit = async ev => {
+    ev.preventDefault(); const code = app.querySelector('#nc').value.trim();
+    if (await run('admin_code', {code})) { if (store.get('code')) store.set('code', code); app.querySelector('#cs').textContent = '已儲存新密語。' }
+  };
+  app.querySelectorAll('.row').forEach(r => {
+    const e = adm.entries.find(x => x.id === r.dataset.id);
+    r.querySelector('[data-a=del]').onclick = () => confirm_('刪除這筆？', `${esc(e.role || '這個人')}的照片和結果會永久刪除，無法復原。`, '刪除', () => run('admin_delete', {id:e.id}));
+    r.querySelector('[data-a=set]').onclick = () => assign(e);
+  });
+}
+async function run(action, extra){
+  try { adm = await adminCall(action, extra); if (dlg.open) dlg.close(); admin(); return true }
+  catch (e) {
+    const p = dlg.open && dlg.querySelector('.err');
+    if (p) p.textContent = msg(e); else { dlg.innerHTML = `<h2>沒有完成</h2><p>${msg(e)}</p><button class="btn">關閉</button>`; dlg.querySelector('.btn').onclick = () => dlg.close(); dlg.showModal() }
+    return false;
+  }
+}
+function confirm_(title, text, yes, fn){
+  dlg.innerHTML = `<h2>${title}</h2><p>${text}</p><p class="err" role="alert"></p><button class="btn danger">${yes}</button><button class="btn ghost" autofocus>取消</button>`;
+  dlg.querySelector('.ghost').onclick = () => dlg.close();
+  dlg.querySelector('.danger').onclick = ev => { ev.target.disabled = true; fn().then(ok => { if (!ok) ev.target.disabled = false }) };
+  dlg.showModal();
+}
+function assign(e){
+  dlg.innerHTML = `<form><h2>指定學院</h2><label class="f" for="ah">學院</label><select id="ah">${Object.entries(HOUSE).map(([k, n]) => `<option value="${k}" ${k === e.house ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    <label class="f" for="ac">評語 <span class="opt">（選填）</span></label><input id="ac" type="text" maxlength="200" value="${esc(e.comment)}">
+    <p class="note" style="margin-top:10px">手動指定後，結果頁不會顯示評分表。</p><p class="err" role="alert"></p>
+    <button class="btn">儲存</button><button class="btn ghost" type="button">取消</button></form>`;
+  const f = dlg.querySelector('form');
+  f.querySelector('.ghost').onclick = () => dlg.close();
+  f.onsubmit = ev => { ev.preventDefault(); run('admin_assign', {id:e.id, house:f.ah.value, comment:f.ac.value}) };
+  dlg.showModal();
+}
+
+/* 啟動 */
+(async () => {
+  if (!store.get('code')) return gate();
+  try { await load(); home() } catch (e) { e.message === 'bad_code' ? leave(e) : gate(msg(e)) }
+})();
+</script>
+</body>
+</html>
