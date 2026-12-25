@@ -90,10 +90,6 @@ input::placeholder{color:#857a9f}
 .sleep .btn{max-width:360px}
 
 .panel{background:linear-gradient(#241a3f,#1a122e);border-radius:28px;box-shadow:inset 0 0 0 1px var(--line),0 24px 70px -24px #000;padding:30px 22px}
-.mineis{margin-top:24px;text-align:center}
-.mineis .shield{margin-top:0}
-.mineis h2{font-size:34px;color:var(--ht)}
-.mineis .btn{margin-top:20px}
 .result{padding-top:22px}
 .result .panel{position:relative;overflow:hidden}
 .panel.lit{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hc) 65%,var(--line)),0 0 90px -18px var(--hc)}
@@ -198,7 +194,7 @@ if (!store.get('device')) store.set('device', uid());
 
 const ERR = {
   no_person:'帽子在照片裡找不到人，換一張看得到全身或半身的照片。',
-  bad_photo:'這張照片讀不出來，換一張 JPG 或 PNG 再試。', already:'你已經分類過了，帽子說了算。',
+  bad_photo:'這張照片讀不出來，換一張 JPG 或 PNG 再試。',
   full:'相片牆滿了，請主辦人到後台清理。', no_tries:'重試次數用完了，請主辦人在後台幫你指定學院。',
   too_big:'照片太大，換一張再試。', bad_password:'密碼不對。', locked:'密碼錯太多次，10 分鐘後再試。',
   no_admin_password:'後台密碼還沒設定（ADMIN_PASSWORD）。', offline:'連不上網路，檢查連線後再試。'
@@ -276,22 +272,16 @@ async function start(){
 }
 function home(){
   const m = mine();
-  if (!m) return upload();
-  if (m.status === 'done') return sorted(m);
+  if (!m || m.status === 'done') return upload();
   if (m.status === 'waiting') return asleep(m);
   follow(m);
 }
 
-/* 分類過的人回到首頁 */
+/* 相片牆入口與下一位 */
 const pill = () => { const n = entries.filter(e => e.status === 'done').length;
   return `<button class="pill" type="button" id="wall"><svg aria-hidden="true"><use href="#i-pic"/></svg>相片牆<span>${n ? n + ' 人' : '還沒有人'}</span></button>` };
-function sorted(m){
-  show('sorted', `<div class="hero">${hatBtn}<h1>分類帽</h1><p>帽子已經替你分好學院了。</p>${pill()}</div>
-    <div class="panel lit mineis" data-h="${m.house}">${shield(m.house)}<h2>${HOUSE[m.house]}</h2>${m.role ? `<p class="note">扮演 ${esc(m.role)}</p>` : ''}
-    <button class="btn" id="see">看我的分類結果</button></div>
-    <p class="note" style="text-align:center;margin-top:16px">一人只能分類一次。想重來的話，請主辦人幫你刪掉這次的結果。</p>`);
-  on('#wall', () => wall()); on('#see', () => result(m));
-}
+// 每次上傳都換一個新的識別碼，同一支手機可以一直幫下一位分類
+function next(){ store.set('device', uid()); entries.forEach(e => e.mine = false); draft = {img:null, role:''}; upload() }
 
 /* 上傳 */
 let draft = {img:null, role:''};
@@ -312,7 +302,7 @@ function upload(error = ''){
       : `<div class="pick"><div class="tile"><svg aria-hidden="true"><use href="#i-cam"/></svg><b>拍照</b><span class="note">現場拍定裝照</span>${input('capture="environment" aria-label="拍照"')}</div>
          <div class="tile"><svg aria-hidden="true"><use href="#i-pic"/></svg><b>選照片</b><span class="note">從相簿挑一張</span>${input('aria-label="選照片"')}</div></div>`;
     btn.disabled = !draft.img;
-    form.querySelector('.tip').textContent = draft.img ? '一人只能分類一次，帽子說了算。' : '先拍或選一張照片，帽子才看得到你。';
+    form.querySelector('.tip').textContent = draft.img ? '一張照片只分一個人。' : '先拍或選一張照片，帽子才看得到你。';
     slot.querySelectorAll('input').forEach(f => f.onchange = async () => {
       if (!f.files[0]) return;
       err.textContent = '';
@@ -347,6 +337,7 @@ function think(){
   next();
 }
 async function sort(){
+  store.set('device', uid());
   think(draft.img);
   try {
     const [r] = await Promise.all([call('sort', {photo:draft.img.split(',')[1], role:draft.role}), wait(5200)]);
@@ -355,7 +346,8 @@ async function sort(){
     if (e.message === 'no_person') { draft.img = null; return upload(msg(e)) }
     // 連線中斷時伺服器可能已收下照片，先查一次再決定
     try { await load() } catch { return upload(msg(e)) }
-    mine() ? home() : upload(msg(e));
+    const m = mine();
+    !m ? upload(msg(e)) : m.status === 'done' ? result(m, true) : home();
   }
 }
 async function settle(){
@@ -378,7 +370,8 @@ function asleep(m){
   show('asleep', `<div class="think sleep"><div class="stage">${hatCanvas.replace('<canvas', '<canvas data-at="24"')}</div>
     <p class="say" style="min-height:0">帽子打瞌睡了</p>
     <p class="note" style="margin:8px 0 24px">照片已經收到，不用重傳。${m.triesLeft ? '叫醒它再試一次，或請主辦人幫你指定學院。' : '請主辦人在後台幫你指定學院。'}</p>
-    ${m.triesLeft ? '<button class="btn" id="again">叫醒帽子</button>' : ''}<button class="btn ghost" id="wall">先看相片牆</button></div>`);
+    ${m.triesLeft ? '<button class="btn" id="again">叫醒帽子</button>' : ''}<button class="btn ghost" id="next">先分類下一位</button><button class="btn ghost" id="wall">先看相片牆</button></div>`);
+  on('#next', next);
   on('#wall', wall);
   on('#again', async () => {
     think(m.photo);
@@ -426,7 +419,8 @@ async function result(e, fresh = false){
     ${bars}${e.comment ? `<p class="words">${esc(e.comment)}</p>` : ''}
     <img class="pic" alt="${esc(e.role || '參加者')}的照片" src="${esc(e.photo)}">
     ${e.role ? `<p class="as">扮演 ${esc(e.role)}</p>` : ''}${clues}</div>
-    <div class="acts"><button class="btn" id="wall">${fresh ? '看相片牆' : '回相片牆'}</button></div></article>`, {house:h});
+    <div class="acts">${fresh ? '<button class="btn" id="next">分類下一位</button><button class="btn ghost" id="wall">看相片牆</button>' : '<button class="btn" id="wall">回相片牆</button>'}</div></article>`, {house:h});
+  on('#next', next);
   on('#wall', () => wall());
   if (fresh) burst(h);
 }
@@ -470,7 +464,7 @@ function hang(){
 }
 function wall(){
   const m = mine(), any = entries.some(e => e.status === 'done');
-  const right = `<button class="link" id="go">${m ? '回分類帽' : '我要分類'}</button>`;
+  const right = `<button class="link" id="go">回分類帽</button>`;
   show('wall', `${top_(right)}<div class="wall"><h1>相片牆</h1>
     ${any ? '<div class="hang"></div>' : `<div class="empty"><p>牆上還沒有畫。</p>${m ? '' : '<button class="btn" id="first">掛上第一幅</button>'}</div>`}</div>`, {wide:true});
   on('#go', home); on('#first', home);
@@ -518,7 +512,7 @@ async function adminLogin(){
 function admin(){
   keep(adm.entries);
   show('admin', `${top_('<button class="link" id="out">離開後台</button>')}<div class="admin"><h1>後台</h1>
-    <section><h2>所有資料（${adm.entries.length}）</h2><p class="note" style="margin-bottom:14px">刪掉某人的資料後，他就能重新分類一次。</p>
+    <section><h2>所有資料（${adm.entries.length}）</h2>
     ${adm.entries.map(e => `<div class="row" data-id="${e.id}">${e.photo ? `<img alt="" src="${esc(e.photo)}">` : '<span class="noimg"></span>'}<div>
       <strong>${esc(e.role || '沒填角色')}</strong><div class="meta">${e.status === 'done' ? HOUSE[e.house] : e.status === 'sorting' ? '分類中' : '等待指定學院'}　${new Date(e.at).toLocaleTimeString('zh-TW', {hour:'2-digit', minute:'2-digit'})}</div>
       <div class="do"><button class="small" data-a="set">指定學院</button><button class="small danger" data-a="del">刪除</button></div></div></div>`).join('') || '<p>目前沒有資料。</p>'}
