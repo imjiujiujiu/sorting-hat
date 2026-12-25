@@ -7,7 +7,7 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#110c1f">
 <title>分類帽</title>
-<link rel="preload" as="image" href="hat.webp">
+<link rel="preload" as="image" href="hat2.webp">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M4 26c4-3 20-3 24 0-6 4-18 4-24 0zM8 23c2-8 5-15 11-19 3 0 5 2 5 4-2-1-4 0-4 1 2 4 4 9 4 14-5-2-11-2-16 0z' fill='%23b87a45'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -229,14 +229,14 @@ function show(name, html, {house = '', wide = false} = {}){
   scrollTo(0, 0);
   bindHat();
 }
-const hatImg = '<img class="hat" src="hat.webp" alt="" width="960" height="960" draggable="false">';
+const hatImg = '<img class="hat" src="hat2.webp" alt="" width="960" height="960" draggable="false">';
 const hatCanvas = '<canvas class="hat" width="720" height="720" aria-hidden="true"></canvas>';
 /* 搓揉動畫：48 格預先算好的 3D 畫面，第 0 格就是靜止的帽子 */
 const Hat = {
   n:48, fps:20, frames:null, loading:null,
-  load(){ return this.loading ??= Promise.all(Array.from({length:this.n}, (_, i) => { const im = new Image(); im.src = `hat/${i}.webp`; return im.decode().then(() => im) })).then(f => this.frames = f).catch(() => { this.loading = null }) },
+  load(){ return this.loading ??= Promise.all(Array.from({length:this.n}, (_, i) => { const im = new Image(); im.src = `hat2/${i}.webp`; return im.decode().then(() => im) })).then(f => this.frames = f).catch(() => { this.loading = null }) },
   draw(cv, im){ const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(im, 0, 0, cv.width, cv.height) },
-  async rest(cv, at = 0){ const im = new Image(); im.src = at ? `hat/${at}.webp` : 'hat.webp'; try { await im.decode(); if (!cv.busy) this.draw(cv, im) } catch {} },
+  async rest(cv, at = 0){ const im = new Image(); im.src = at ? `hat2/${at}.webp` : 'hat2.webp'; try { await im.decode(); if (!cv.busy) this.draw(cv, im) } catch {} },
   async knead(cv, loops = 1){
     if (cv.busy || still.matches) return;
     await this.load(); if (!this.frames || cv.busy) return;
