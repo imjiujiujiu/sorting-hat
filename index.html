@@ -508,7 +508,7 @@ async function film(list, name, pic = false){
   dlg.addEventListener('close', shut); dlg.querySelector('.btn').onclick = () => dlg.close(); dlg.showModal();
   let lock; try { lock = await navigator.wakeLock?.request('screen') } catch {}
   try {
-    const {make, poster} = await import('./video.js?3');
+    const {make, poster} = await import('./video.js?4');
     const all = entries.filter(e => e.status === 'done');
     const site = {HOUSE, TRAIT, LINES, verdict, Hat, arrange, all};
     const blob = pic ? await poster(list, site) : await make(list, site, p => { const b = dlg.querySelector('progress'); if (b) { b.value = p; dlg.querySelector('#fs').textContent = `已完成 ${Math.round(p * 100)}%` } }, stop.signal);

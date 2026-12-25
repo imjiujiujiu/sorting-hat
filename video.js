@@ -168,12 +168,50 @@ async function prepare(list, site){
   const frames = {}; for (const n of ['gold', 'wood', 'dark', 'oval']) frames['frame-' + n] = await asset(`frame-${n}.webp`);
   return {photos, frames, night:backdrop(false), paper:backdrop(true)};
 }
+/* 把畫框重新排進直式畫面：從大到小試，找出放得下的最大尺寸 */
+function pack(art, bw, bh){
+  const mean = art.reduce((t, a) => t + a.w, 0) / art.length, rnd = rand(art.length * 97 + 3);
+  for (let size = 460; size > 40; size *= .975) {
+    const k = size / mean, gy = 18 + 40 * Math.min(1, k * .9), gx = 16; let best = null;
+    for (let n = 0; n < 70; n++) {
+      const done = []; let ok = true;
+      for (const a of art.map(a => [rnd() - a.h / 900, a]).sort((p, q) => p[0] - q[0]).map(p => p[1])) {
+        const w = a.w * k, h = a.h * k; if (w > bw) { ok = false; break }
+        let at = null;
+        for (let i = 0; i < 26; i++) {
+          const q = i / 25, x = q * (bw - w); let y = 0, hit;
+          while (hit = done.find(d => x < d.x + d.w + gx && x + w + gx > d.x && y < d.y + d.h + gy && y + h + gy > d.y)) y = hit.y + hit.h + gy + .01;
+          const cost = y + h * .2 + Math.min(q, 1 - q) * 60; if (!at || cost < at.cost) at = {x, y, cost};
+        }
+        if (at.y + h > bh - 24) { ok = false; break }
+        done.push({...a, w, h, x:at.x, y:at.y});
+      }
+      if (!ok) continue;
+      const end = Math.max(...done.map(d => d.y + d.h)), bottoms = [0, 1].map(s => Math.max(0, ...done.filter(d => (d.x + d.w / 2 > bw / 2) == s).map(d => d.y + d.h)));
+      const score = Math.abs(bottoms[0] - bottoms[1]) - end * .2; if (!best || score < best.score) best = {done, end, score};
+    }
+    if (best) {
+      // 左右、上下多出來的空間平均分掉
+      const {done, end} = best, x0 = Math.min(...done.map(d => d.x)), x1 = Math.max(...done.map(d => d.x + d.w)), f = end > 0 ? Math.min(1.12, (bh - 24) / end) : 1, top = (bh - 24 - end * f) / 2;
+      const order = new Map(art.map((a, i) => [a.e.id, i]));
+      const out = done.map(d => ({...d, x:d.x + (bw - x0 - x1) / 2, y:top + d.y * f + d.h * (f - 1) / 2}));
+      // 往中間靠：左右邊界和中間的空隙分得平均，看起來比較像隨手掛的
+      out.forEach((d, i) => {
+        const dir = d.x + d.w / 2 < bw / 2 ? 1 : -1, near = out.filter(o => o !== d && d.y < o.y + o.h + 10 && o.y < d.y + d.h + 10);
+        const free = Math.max(0, Math.min(Math.abs(bw / 2 - d.x - d.w / 2), ...near.map(o => dir > 0 ? o.x > d.x ? o.x - d.x - d.w - gx : 1e4 : o.x < d.x ? d.x - o.x - o.w - gx : 1e4)));
+        d.x += dir * free * (.3 + rnd() * .3);
+      });
+      return out.sort((a, b) => order.get(a.e.id) - order.get(b.e.id));
+    }
+  }
+  return art;
+}
 /* 全部人的牆面，t 為進場秒數 */
 function wallScene(list, site, kit){
   const {arrange, HOUSE} = site, {photos, frames, paper} = kit;
-  const art = arrange([...list].reverse(), 599), x0 = Math.min(...art.map(a => a.x)), x1 = Math.max(...art.map(a => a.x + a.w)), y1 = Math.max(...art.map(a => a.y + a.h)) + 30, k = Math.min(640 / (x1 - x0), 1080 / y1);
+  const art = pack(arrange([...list].reverse(), 599), 652, 1090);
   return (c, t) => { c.drawImage(paper, 0, 0, W, H); embers(c, t); text(c, '相片牆', 360, 80, {size:50, weight:700});
-    c.save(); c.translate(360 - (x0 + x1) / 2 * k, 150 + (1080 - y1 * k) / 2); c.scale(k, k);
+    c.save(); c.translate(34, 156);
     art.forEach((a, i) => { const p = ease((t - i * .16) / .5); if (p <= 0) return; c.globalAlpha = p; c.save(); c.translate(0, (1 - p) * -40); framed(c, a, photos.get(a.e.id), frames[a.f.img], HOUSE[a.e.house]); c.restore() }); c.restore(); c.globalAlpha = 1 };
 }
 const own = (e, site, mw, mh) => { const o = site.arrange(site.all, 599).find(a => a.e.id === e.id), k = Math.min(mw / o.w, mh / o.h); return {...o, w:o.w * k, h:o.h * k, x:360 - o.w * k / 2} };
