@@ -191,7 +191,7 @@ const uid = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toS
 if (!store.get('device')) store.set('device', uid());
 
 const ERR = {
-  bad_code:'密語不對，再跟主辦人確認一次。', no_person:'帽子在照片裡找不到人，換一張看得到全身或半身的照片。',
+  no_person:'帽子在照片裡找不到人，換一張看得到全身或半身的照片。',
   bad_photo:'這張照片讀不出來，換一張 JPG 或 PNG 再試。', already:'你已經分類過了，帽子說了算。',
   full:'相片牆滿了，請主辦人到後台清理。', no_tries:'重試次數用完了，請主辦人在後台幫你指定學院。',
   too_big:'照片太大，換一張再試。', bad_password:'密碼不對。', locked:'密碼錯太多次，10 分鐘後再試。',
@@ -206,7 +206,7 @@ async function post(body){
   if (!r.ok || j.error) throw new Error(j.error || 'server');
   return j;
 }
-const call = (action, extra) => post({action, code:store.get('code'), device:store.get('device'), ...extra});
+const call = (action, extra) => post({action, device:store.get('device'), ...extra});
 
 let entries = [], view = '', timer = 0;
 const photos = new Map();   // 簽名網址每次不同，沿用第一次的避免圖片重載
@@ -236,20 +236,12 @@ const top_ = right => `<div class="top">${hatBtn}<strong>分類帽</strong>${rig
 const on = (sel, fn) => { const el = app.querySelector(sel); if (el) el.onclick = fn };
 
 /* 進站 */
-function gate(error = ''){
-  show('gate', `<form class="gate"><div class="hero">${hatBtn}<h1>分類帽</h1><p>說出密語，才能坐上那張椅子。</p></div>
-    <label class="f" for="code">派對密語</label>
-    <input id="code" type="text" autocomplete="off" autocapitalize="off" required maxlength="40">
-    <p class="err" role="alert">${esc(error)}</p>
-    <button class="btn">進場</button></form>`);
-  const form = app.querySelector('form'), btn = form.querySelector('.btn');
-  form.onsubmit = async ev => {
-    ev.preventDefault();
-    btn.disabled = true; btn.textContent = '確認密語…';
-    store.set('code', form.code.value.trim());
-    try { await load(); home() }
-    catch (e) { store.set('code', null); btn.disabled = false; btn.textContent = '進場'; form.querySelector('.err').textContent = msg(e) }
-  };
+async function start(){
+  try { await load(); home() }
+  catch (e) {
+    show('offline', `<div class="gate"><div class="hero">${hatBtn}<h1>分類帽</h1><p>${msg(e)}</p></div><button class="btn">再試一次</button></div>`);
+    on('.btn', start);
+  }
 }
 function home(){
   const m = mine();
@@ -269,7 +261,7 @@ function upload(error = ''){
     <div id="slot"></div>
     <label class="f" for="role">今晚扮演的角色（選填）</label>
     <input id="role" type="text" maxlength="20" placeholder="例如：妙麗、石內卜" autocomplete="off" value="${esc(draft.role)}">
-    <p class="note fine">照片會交給 Google 的 AI 分類，免費版的內容可能被 Google 用來改進產品。結果會放上相片牆，知道密語的人都看得到。</p>
+    <p class="note fine">照片會交給 Google 的 AI 分類，免費版的內容可能被 Google 用來改進產品。結果會放上相片牆，有連結的人都看得到。</p>
     <p class="err" role="alert" style="margin:0 0 14px">${esc(error)}</p>
     <button class="btn">戴上分類帽</button><p class="note tip"></p></form>`);
   const form = app.querySelector('form'), btn = form.querySelector('.btn'), err = form.querySelector('.err'), slot = form.querySelector('#slot');
@@ -319,7 +311,6 @@ async function sort(){
     await settle();
   } catch (e) {
     if (e.message === 'no_person') { draft.img = null; return upload(msg(e)) }
-    if (e.message === 'bad_code') return leave(e);
     // 連線中斷時伺服器可能已收下照片，先查一次再決定
     try { await load() } catch { return upload(msg(e)) }
     mine() ? home() : upload(msg(e));
@@ -420,14 +411,13 @@ function poll(){
     if (view !== 'wall') return;
     if (!document.hidden) {
       const before = sig();
-      try { await load() } catch (e) { if (e.message === 'bad_code') return leave(e) }
+      try { await load() } catch {}
       if (view !== 'wall') return;
       if (sig() !== before) { const y = scrollY; wall(); scrollTo(0, y); return }
     }
     poll();
   }, 10000);
 }
-function leave(e){ store.set('code', null); gate(msg(e)) }
 
 /* 後台 */
 let pw = '', adm = null;
@@ -454,21 +444,15 @@ async function adminLogin(){
 function admin(){
   keep(adm.entries);
   show('admin', `${top_('<button class="link" id="out">離開後台</button>')}<div class="admin"><h1>後台</h1>
-    <section><h2>派對密語</h2><form class="codebar"><input type="text" id="nc" aria-label="派對密語" maxlength="40" required value="${esc(adm.code)}"><button class="small">儲存</button></form>
-      <p class="note" id="cs" role="status" style="margin-top:8px">換掉之後，所有人都要重新輸入。</p></section>
     <section><h2>所有資料（${adm.entries.length}）</h2><p class="note" style="margin-bottom:14px">刪掉某人的資料後，他就能重新分類一次。</p>
     ${adm.entries.map(e => `<div class="row" data-id="${e.id}">${e.photo ? `<img alt="" src="${esc(e.photo)}">` : '<span class="noimg"></span>'}<div>
       <strong>${esc(e.role || '沒填角色')}</strong><div class="meta">${e.status === 'done' ? HOUSE[e.house] : e.status === 'sorting' ? '分類中' : '等待指定學院'}　${new Date(e.at).toLocaleTimeString('zh-TW', {hour:'2-digit', minute:'2-digit'})}</div>
       <div class="do"><button class="small" data-a="set">指定學院</button><button class="small danger" data-a="del">刪除</button></div></div></div>`).join('') || '<p>目前沒有資料。</p>'}
     </section>
     ${adm.entries.length ? '<button class="btn danger" id="clear">全部清空</button>' : ''}<button class="btn ghost" id="re">重新整理</button></div>`);
-  on('#out', async () => { setPw(''); adm = null; if (!store.get('code')) return gate(); try { await load(); home() } catch (e) { leave(e) } });
+  on('#out', () => { setPw(''); adm = null; start() });
   on('#re', () => run('admin_list'));
   on('#clear', () => confirm_('全部清空？', `${adm.entries.length} 筆照片和結果都會永久刪除，無法復原。`, '全部清空', () => run('admin_clear')));
-  app.querySelector('.codebar').onsubmit = async ev => {
-    ev.preventDefault(); const code = app.querySelector('#nc').value.trim();
-    if (await run('admin_code', {code})) { if (store.get('code')) store.set('code', code); app.querySelector('#cs').textContent = '已儲存新密語。' }
-  };
   app.querySelectorAll('.row').forEach(r => {
     const e = adm.entries.find(x => x.id === r.dataset.id);
     r.querySelector('[data-a=del]').onclick = () => confirm_('刪除這筆？', `${esc(e.role || '這個人')}的照片和結果會永久刪除，無法復原。`, '刪除', () => run('admin_delete', {id:e.id}));
@@ -530,10 +514,7 @@ addEventListener('resize', fit); fit();
 if (!still.matches) (function tick(t){ paint(t); requestAnimationFrame(tick) })(0);
 
 /* 啟動 */
-(async () => {
-  if (!store.get('code')) return gate();
-  try { await load(); home() } catch (e) { e.message === 'bad_code' ? leave(e) : gate(msg(e)) }
-})();
+start();
 </script>
 </body>
 </html>
