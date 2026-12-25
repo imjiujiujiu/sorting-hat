@@ -43,6 +43,7 @@ button{cursor:pointer;border:0;background:none;touch-action:manipulation}
 .btn+.btn{margin-top:12px}
 label.f{display:block;font-weight:500;margin:22px 0 8px;color:var(--soft)}
 input[type=text],input[type=password],select{width:100%;min-height:54px;padding:10px 18px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:17px}
+input.mask{-webkit-text-security:disc}
 input:focus,select:focus{outline:0;border-color:var(--gilt);box-shadow:0 0 0 3px #ecca6c33}
 input::placeholder{color:#857a9f}
 .note{color:var(--soft);font-size:14px;line-height:1.7}
@@ -430,16 +431,24 @@ function leave(e){ store.set('code', null); gate(msg(e)) }
 
 /* 後台 */
 let pw = '', adm = null;
+// 分頁沒關之前記住登入，重新整理不用再打
+const setPw = v => { pw = v; try { v ? sessionStorage.setItem('hat-admin', v) : sessionStorage.removeItem('hat-admin') } catch {} };
+try { pw = sessionStorage.getItem('hat-admin') || '' } catch {}
 const adminCall = (action, extra) => post({action, password:pw, ...extra});
-function adminLogin(){
-  dlg.innerHTML = `<form><h2>後台登入</h2><label class="f" for="pw">密碼</label><input id="pw" type="password" autocomplete="current-password" required>
+async function adminLogin(){
+  if (pw) { try { adm = await adminCall('admin_list'); return admin() } catch (e) { if (e.message === 'bad_password') setPw('') } }
+  dlg.innerHTML = `<form><h2>後台登入</h2><label class="f" for="pw">密碼</label><div class="codebar"><input id="pw" class="mask" type="text" name="hat-admin-key" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" required><button class="small" type="button" id="eye" aria-pressed="false">顯示</button></div>
     <p class="err" role="alert"></p><button class="btn">登入</button><button class="btn ghost" type="button">取消</button></form>`;
   dlg.showModal();
   const f = dlg.querySelector('form');
+  const box = f.querySelector('#pw'), eye = f.querySelector('#eye');
+  box.value = ''; box.focus();
+  eye.onclick = () => { const hidden = box.classList.toggle('mask'); eye.textContent = hidden ? '顯示' : '隱藏'; eye.setAttribute('aria-pressed', !hidden); box.focus() };
   f.querySelector('.ghost').onclick = () => dlg.close();
   f.onsubmit = async ev => {
-    ev.preventDefault(); pw = f.pw.value;
-    try { adm = await adminCall('admin_list'); dlg.close(); admin() } catch (e) { pw = ''; f.querySelector('.err').textContent = msg(e) }
+    ev.preventDefault(); setPw(box.value.trim());
+    try { adm = await adminCall('admin_list'); dlg.close(); admin() }
+    catch (e) { setPw(''); f.querySelector('.err').textContent = e.message === 'bad_password' ? '密碼不對。按「顯示」看看打了什麼，注意大小寫。' : msg(e); box.focus() }
   };
 }
 function admin(){
@@ -453,7 +462,7 @@ function admin(){
       <div class="do"><button class="small" data-a="set">指定學院</button><button class="small danger" data-a="del">刪除</button></div></div></div>`).join('') || '<p>目前沒有資料。</p>'}
     </section>
     ${adm.entries.length ? '<button class="btn danger" id="clear">全部清空</button>' : ''}<button class="btn ghost" id="re">重新整理</button></div>`);
-  on('#out', async () => { pw = ''; adm = null; if (!store.get('code')) return gate(); try { await load(); home() } catch (e) { leave(e) } });
+  on('#out', async () => { setPw(''); adm = null; if (!store.get('code')) return gate(); try { await load(); home() } catch (e) { leave(e) } });
   on('#re', () => run('admin_list'));
   on('#clear', () => confirm_('全部清空？', `${adm.entries.length} 筆照片和結果都會永久刪除，無法復原。`, '全部清空', () => run('admin_clear')));
   app.querySelector('.codebar').onsubmit = async ev => {
