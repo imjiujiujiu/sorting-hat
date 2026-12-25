@@ -164,7 +164,9 @@ dialog .btn{margin-top:18px;text-decoration:none}
 dialog progress{width:100%;height:12px;margin:14px 0;accent-color:var(--gold)}
 dialog video{display:block;width:100%;max-height:52dvh;margin-top:12px;border-radius:14px;background:#000}
 .wall h1{margin-bottom:12px}
-.wall .filmall{margin:0 auto}
+.gets{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.gets .pill{margin:0}
+dialog .shotout{display:block;max-width:100%;max-height:54dvh;margin:12px auto 0;border-radius:12px}
 .tapnote{text-align:center;margin:10px 0 18px}
 dialog .btn+.btn{margin-top:10px}
 @media(max-width:380px){.art .plate{font-size:14px;padding:4px 10px 5px}}
@@ -424,7 +426,8 @@ async function result(e, fresh = false){
     ${bars}${e.comment ? `<p class="words">${esc(e.comment)}</p>` : ''}
     <img class="pic" alt="${esc(e.role || '參加者')}的照片" src="${esc(e.photo)}">
     ${e.role ? `<p class="as">扮演 ${esc(e.role)}</p>` : ''}${clues}</div>
-    <div class="acts">${fresh ? '<button class="btn" id="next">分類下一位</button><button class="btn ghost" id="film">下載分類影片</button><button class="btn ghost" id="wall">看相片牆</button>' : '<button class="btn" id="film">下載分類影片</button><button class="btn ghost" id="wall">回相片牆</button>'}</div></article>`, {house:h});
+    <div class="acts">${fresh ? '<button class="btn" id="next">分類下一位</button><button class="btn ghost" id="pic">下載分類圖片</button><button class="btn ghost" id="film">下載分類影片</button><button class="btn ghost" id="wall">看相片牆</button>' : '<button class="btn" id="pic">下載分類圖片</button><button class="btn" id="film">下載分類影片</button><button class="btn ghost" id="wall">回相片牆</button>'}</div></article>`, {house:h});
+  on('#pic', () => film([e], slug(e.role || HOUSE[h]), true));
   on('#film', () => film([e], slug(e.role || HOUSE[h])));
   on('#next', next);
   on('#wall', () => wall());
@@ -472,8 +475,9 @@ function wall(){
   const m = mine(), any = entries.some(e => e.status === 'done');
   const right = `<button class="link" id="go">回分類帽</button>`;
   show('wall', `${top_(right)}<div class="wall"><h1>相片牆</h1>
-    ${any ? '<button class="pill filmall" type="button" id="all">下載全部人的影片</button><p class="note tapnote">點一幅畫，可以下載那個人的影片</p>' : ''}${any ? '<div class="hang"></div>' : `<div class="empty"><p>牆上還沒有畫。</p>${m ? '' : '<button class="btn" id="first">掛上第一幅</button>'}</div>`}</div>`, {wide:true});
+    ${any ? '<div class="gets"><button class="pill" type="button" id="allpic">全部人的圖片</button><button class="pill" type="button" id="all">全部人的影片</button></div><p class="note tapnote">點一幅畫，可以下載那個人的圖片和影片</p>' : ''}${any ? '<div class="hang"></div>' : `<div class="empty"><p>牆上還沒有畫。</p>${m ? '' : '<button class="btn" id="first">掛上第一幅</button>'}</div>`}</div>`, {wide:true});
   on('#go', home); on('#first', home);
+  on('#allpic', () => film(entries.filter(e => e.status === 'done').reverse(), '相片牆', true));
   on('#all', () => film(entries.filter(e => e.status === 'done').reverse(), '全部人'));
   hang(); poll();
 }
@@ -496,27 +500,29 @@ function poll(){
 
 /* 影片 */
 const slug = t => t.replace(/[^\p{L}\p{N}]+/gu, '') || '結果';
-async function film(list, name){
+async function film(list, name, pic = false){
+  const noun = pic ? '圖片' : '影片';
   const stop = new AbortController(); let url = '';
-  dlg.innerHTML = `<h2>正在做影片</h2><p id="fs" role="status">載入照片…</p><progress max="1" value="0"></progress><p class="note">影片在你的手機上產生，做好之前先停在這個畫面。</p><button class="btn ghost" type="button">取消</button>`;
+  dlg.innerHTML = `<h2>正在做${noun}</h2><p id="fs" role="status">載入照片…</p>${pic ? '' : '<progress max="1" value="0"></progress><p class="note">影片在你的手機上產生，做好之前先停在這個畫面。</p>'}<button class="btn ghost" type="button">取消</button>`;
   const shut = () => { stop.abort(); if (url) URL.revokeObjectURL(url); dlg.removeEventListener('close', shut); dlg.innerHTML = '' };
   dlg.addEventListener('close', shut); dlg.querySelector('.btn').onclick = () => dlg.close(); dlg.showModal();
   let lock; try { lock = await navigator.wakeLock?.request('screen') } catch {}
   try {
-    const {make} = await import('./video.js');
+    const {make, poster} = await import('./video.js?3');
     const all = entries.filter(e => e.status === 'done');
-    const blob = await make(list, {HOUSE, TRAIT, LINES, verdict, Hat, arrange, all}, p => { const b = dlg.querySelector('progress'); if (b) { b.value = p; dlg.querySelector('#fs').textContent = `已完成 ${Math.round(p * 100)}%` } }, stop.signal);
+    const site = {HOUSE, TRAIT, LINES, verdict, Hat, arrange, all};
+    const blob = pic ? await poster(list, site) : await make(list, site, p => { const b = dlg.querySelector('progress'); if (b) { b.value = p; dlg.querySelector('#fs').textContent = `已完成 ${Math.round(p * 100)}%` } }, stop.signal);
     if (stop.signal.aborted) return;
-    const file = new File([blob], `分類帽-${name}.${blob.type.includes('webm') ? 'webm' : 'mp4'}`, {type:blob.type}); url = URL.createObjectURL(file);
+    const file = new File([blob], `分類帽-${name}.${pic ? 'jpg' : blob.type.includes('webm') ? 'webm' : 'mp4'}`, {type:blob.type}); url = URL.createObjectURL(file);
     const share = navigator.canShare?.({files:[file]});
-    dlg.innerHTML = `<h2>影片做好了</h2><video controls playsinline loop muted autoplay src="${url}"></video>
-      <a class="btn" download="${file.name}" href="${url}">下載影片</a>${share ? '<button class="btn ghost" id="sh" type="button">分享或存到相簿</button>' : ''}<button class="btn ghost" id="cl" type="button">關閉</button>`;
+    dlg.innerHTML = `<h2>${noun}做好了</h2>${pic ? `<img class="shotout" alt="做好的分類結果圖" src="${url}">` : `<video controls playsinline loop muted autoplay src="${url}"></video>`}
+      <a class="btn" download="${file.name}" href="${url}">下載${noun}</a>${share ? '<button class="btn ghost" id="sh" type="button">分享或存到相簿</button>' : ''}<button class="btn ghost" id="cl" type="button">關閉</button>`;
     dlg.querySelector('#cl').onclick = () => dlg.close();
     if (share) dlg.querySelector('#sh').onclick = () => navigator.share({files:[file]}).catch(() => {});
   } catch (e) {
     if (stop.signal.aborted) return;
     console.error(e);
-    dlg.innerHTML = `<h2>影片沒有做成</h2><p>${e.message === 'photo' ? '照片載入失敗，重新整理網頁後再試一次。' : e.message === 'unsupported' ? '這個瀏覽器不支援製作影片，改用最新版 Chrome 或 Safari 開啟。' : '再試一次。如果還是不行，改用電腦的 Chrome 開啟。'}</p><button class="btn" type="button">關閉</button>`;
+    dlg.innerHTML = `<h2>${noun}沒有做成</h2><p>${e.message === 'photo' ? '照片載入失敗，重新整理網頁後再試一次。' : e.message === 'unsupported' ? '這個瀏覽器不支援製作影片，改用最新版 Chrome 或 Safari 開啟。' : '再試一次。如果還是不行，改用電腦的 Chrome 開啟。'}</p><button class="btn" type="button">關閉</button>`;
     dlg.querySelector('.btn').onclick = () => dlg.close();
   } finally { lock?.release?.() }
 }

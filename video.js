@@ -65,7 +65,7 @@ function shield(c, h, name, x, y, k){
   c.stroke(new Path2D('M52 15c11 6 23 9 37 10v37c0 25-15 40-37 50-22-10-37-25-37-50V25c14-1 26-4 37-10z'));
   c.restore(); text(c, name[0], x, y - 2 * k, {size:46 * k, weight:700, color:'#fff6e0'});
 }
-function framed(c, a, photo, img, name){
+function framed(c, a, photo, img, name, plate = true){
   const {f, w, h, e} = a, b = f.oval ? 0 : Math.min(w, h) * f.w;
   c.save(); c.translate(a.x + w / 2, a.y); c.rotate(a.r * Math.PI / 180); c.translate(-w / 2, 0);
   c.strokeStyle = '#8d7a5c'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(w * .24, 4); c.lineTo(w / 2, -20); c.lineTo(w * .76, 4); c.stroke();
@@ -76,6 +76,7 @@ function framed(c, a, photo, img, name){
   if (f.oval) c.drawImage(img, 0, 0, w, h);
   else { const S = img.naturalWidth, q = S * f.cut / 100, sx = [0, q, S - q, S], dx = [0, b, w - b, w], dy = [0, b, h - b, h];
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (i !== 1 || j !== 1) c.drawImage(img, sx[i], sx[j], sx[i + 1] - sx[i], sx[j + 1] - sx[j], dx[i] - .3, dy[j] - .3, dx[i + 1] - dx[i] + .6, dy[j + 1] - dy[j] + .6) }
+  if (!plate) { c.restore(); return }
   const s = clamp(w * .085, 15, 34); c.font = `700 ${s}px ${FONT}`; const pw = c.measureText(name).width + s * 1.8, ph = s * 1.9;
   round(c, w / 2 - pw / 2 - 3, h - ph * .42 - 3, pw + 6, ph + 6, 6); c.fillStyle = '#5e4415'; c.fill();
   round(c, w / 2 - pw / 2 - 1.5, h - ph * .42 - 1.5, pw + 3, ph + 3, 5); c.fillStyle = '#d9b45c'; c.fill();
@@ -157,25 +158,63 @@ async function encode(scenes, fps, bitrate, progress, signal){
   await done; return new Blob(chunks, {type:type.split(';')[0]});
 }
 
-/** list：要演出的人（一位或全部） */
-export async function make(list, site, progress, signal){
-  const {HOUSE, TRAIT, LINES, verdict, Hat, arrange, all} = site, group = list.length > 1;
+/* 載入照片、字體、畫框 */
+async function prepare(list, site){
+  const {HOUSE, TRAIT, LINES, verdict, Hat} = site;
   await Hat.load(); if (!Hat.frames) throw new Error('asset');
   const words = [...new Set(list.map(e => e.role + e.comment + verdict(e)).join('') + Object.values(HOUSE).join('') + Object.values(TRAIT).join('') + LINES.join('') + '今晚扮演：定裝照分類帽的結果相片牆個穿著標誌，尊重這選擇0123456789')].join('');
   await Promise.all([500, 700].map(w => document.fonts.load(`${w} 30px "Noto Sans TC"`, words))).catch(() => {});
   const photos = new Map(await Promise.all(list.map(async e => [e.id, await picture(e.photo)])));
   const frames = {}; for (const n of ['gold', 'wood', 'dark', 'oval']) frames['frame-' + n] = await asset(`frame-${n}.webp`);
-  const night = backdrop(false), paper = backdrop(true), kit = {HOUSE, TRAIT, LINES, verdict, hat:Hat.frames, night}, scenes = [];
+  return {photos, frames, night:backdrop(false), paper:backdrop(true)};
+}
+/* 全部人的牆面，t 為進場秒數 */
+function wallScene(list, site, kit){
+  const {arrange, HOUSE} = site, {photos, frames, paper} = kit;
+  const art = arrange([...list].reverse(), 599), x0 = Math.min(...art.map(a => a.x)), x1 = Math.max(...art.map(a => a.x + a.w)), y1 = Math.max(...art.map(a => a.y + a.h)) + 30, k = Math.min(640 / (x1 - x0), 1080 / y1);
+  return (c, t) => { c.drawImage(paper, 0, 0, W, H); embers(c, t); text(c, '相片牆', 360, 80, {size:50, weight:700});
+    c.save(); c.translate(360 - (x0 + x1) / 2 * k, 150 + (1080 - y1 * k) / 2); c.scale(k, k);
+    art.forEach((a, i) => { const p = ease((t - i * .16) / .5); if (p <= 0) return; c.globalAlpha = p; c.save(); c.translate(0, (1 - p) * -40); framed(c, a, photos.get(a.e.id), frames[a.f.img], HOUSE[a.e.house]); c.restore() }); c.restore(); c.globalAlpha = 1 };
+}
+const own = (e, site, mw, mh) => { const o = site.arrange(site.all, 599).find(a => a.e.id === e.id), k = Math.min(mw / o.w, mh / o.h); return {...o, w:o.w * k, h:o.h * k, x:360 - o.w * k / 2} };
+
+/** 影片。list：要演出的人（一位或全部） */
+export async function make(list, site, progress, signal){
+  const {HOUSE, TRAIT, LINES, verdict, Hat} = site, group = list.length > 1, kit = await prepare(list, site), {photos, frames, night, paper} = kit, scenes = [];
   if (group) scenes.push({d:2.6, draw(c, t){ c.drawImage(night, 0, 0); embers(c, t); c.drawImage(Hat.frames[Math.floor(t * 20) % 48], 50, 230, 620, 620); c.globalAlpha = ease(t / .6); text(c, '分類帽', 360, 900, {size:92, weight:700}); text(c, `今晚的 ${list.length} 個分類結果`, 360, 990, {size:34, color:SOFT}); c.globalAlpha = 1 }});
-  for (const e of list) scenes.push(...act(e, {...kit, photo:photos.get(e.id)}, group));
-  if (group) {
-    const art = arrange([...list].reverse(), 599), x0 = Math.min(...art.map(a => a.x)), x1 = Math.max(...art.map(a => a.x + a.w)), y1 = Math.max(...art.map(a => a.y + a.h)) + 30, k = Math.min(640 / (x1 - x0), 1080 / y1);
-    scenes.push({d:6, draw(c, t){ c.drawImage(paper, 0, 0); embers(c, t); text(c, '相片牆', 360, 80, {size:50, weight:700});
-      c.save(); c.translate(360 - (x0 + x1) / 2 * k, 150 + (1080 - y1 * k) / 2); c.scale(k, k);
-      art.forEach((a, i) => { const p = ease((t - i * .16) / .5); if (p <= 0) return; c.globalAlpha = p; c.save(); c.translate(0, (1 - p) * -40); framed(c, a, photos.get(a.e.id), frames[a.f.img], HOUSE[a.e.house]); c.restore() }); c.restore(); c.globalAlpha = 1 }});
-  } else {
-    const e = list[0], o = arrange(all, 599).find(a => a.e.id === e.id), k = Math.min(520 / o.w, 780 / o.h), a = {...o, w:o.w * k, h:o.h * k, r:o.r * .6}; a.x = 360 - a.w / 2; a.y = 590 - a.h / 2;
+  for (const e of list) scenes.push(...act(e, {HOUSE, TRAIT, LINES, verdict, hat:Hat.frames, night, photo:photos.get(e.id)}, group));
+  if (group) scenes.push({d:6, draw:wallScene(list, site, kit)});
+  else {
+    const e = list[0], a = own(e, site, 520, 780); a.r *= .6; a.y = 590 - a.h / 2;
     scenes.push({d:3.6, draw(c, t){ c.drawImage(paper, 0, 0); embers(c, t); const p = ease(t / .6); c.globalAlpha = p; c.save(); c.translate(0, (1 - p) * -60); framed(c, a, photos.get(e.id), frames[a.f.img], HOUSE[e.house]); c.restore(); if (e.role) text(c, e.role, 360, a.y + a.h + 120, {size:36, weight:700}); c.globalAlpha = 1 }});
   }
   return encode(scenes, group ? 24 : 30, group ? 2.8e6 : 5e6, progress, signal);
+}
+
+/** 9:16 圖片（1080×1920）。一位是結果海報，多位是整面相片牆 */
+export async function poster(list, site){
+  const kit = await prepare(list, site), {HOUSE, TRAIT} = site, cv = canvas(1080, 1920), c = cv.getContext('2d', {alpha:false}); c.imageSmoothingQuality = 'high'; c.scale(1.5, 1.5);
+  if (list.length > 1) wallScene(list, site, kit)(c, 99);
+  else {
+    const e = list[0], [hc, ht] = COLOR[e.house], name = HOUSE[e.house], r = e.reason === 'manual' ? null : e.result, S = 290;
+    c.font = `500 25px ${FONT}`; const rows = e.comment ? lines(c, e.comment, 570).length : 0;
+    // 其他內容先算高度，剩下的空間給畫框，評語再長也不會被切掉
+    const rest = 200 + 112 + (e.role ? 50 : 0) + (r ? 246 : 20) + (rows ? rows * 40 : 0), a = own(e, site, 470, Math.min(480, H - 90 - rest)); a.r *= .35;
+    let y = Math.max(26, (H - rest - a.h) / 2 - 14);
+    c.drawImage(kit.paper, 0, 0, W, H);
+    const g = c.createRadialGradient(360, y + 420, 0, 360, y + 420, 760); g.addColorStop(0, hc + '80'); g.addColorStop(1, hc + '00'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+    embers(c, 3, 21);
+    const d = c.createLinearGradient(0, 560, 0, H); d.addColorStop(0, 'rgba(17,12,31,0)'); d.addColorStop(.4, 'rgba(17,12,31,.82)'); d.addColorStop(1, 'rgba(17,12,31,.92)'); c.fillStyle = d; c.fillRect(0, 0, W, H);
+    a.y = y + 200; framed(c, a, kit.photos.get(e.id), kit.frames[a.f.img], name, false);
+    const hat = await asset('hat2.webp'); c.save(); c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 24; c.shadowOffsetY = 10; c.drawImage(hat, 360 - S / 2, a.y + 16 - S * .85, S, S); c.restore();
+    y = a.y + a.h + 74; c.font = `700 74px ${FONT}`; const nw = c.measureText(name).width, left = 360 - (nw + 86) / 2;
+    shield(c, e.house, name, left + 32, y, .64); text(c, name, left + 86, y, {size:74, weight:700, color:ht, align:'left', max:9999}); y += 62;
+    if (e.role) { text(c, e.role, 360, y + 4, {size:32, weight:700}); y += 50 }
+    text(c, e.reason === 'uniform' ? `穿著${name}的標誌，帽子尊重這個選擇` : TRAIT[e.house], 360, y, {size:24, color:SOFT}); y += 58;
+    if (r) { for (const k of Object.keys(HOUSE).sort((a, b) => r.totals[b] - r.totals[a])) { const v = +r.totals[k];
+      text(c, HOUSE[k], 75, y, {size:25, weight:k === e.house ? 700 : 500, align:'left'}); round(c, 200, y - 8, 385, 16, 8); c.fillStyle = '#30244f'; c.fill();
+      if (v > 0) { round(c, 200, y - 8, Math.max(16, 385 * v / 100), 16, 8); c.fillStyle = COLOR[k][0]; c.fill() } text(c, String(v), 645, y, {size:25, weight:700, align:'right'}); y += 44 } y += 20 }
+    if (rows) text(c, e.comment, 75, y, {size:25, align:'left', max:570, gap:1.6});
+  }
+  return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('asset')), 'image/jpeg', .93));
 }
